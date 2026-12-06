@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: grievance
+      POSTGRES_USER: grievance
+      POSTGRES_PASSWORD: grievance
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grievance"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgres://grievance:grievance@db:5432/grievance
+      DEBUG: "false"
+      ALLOWED_HOSTS: "*"
+      SECRET_KEY: change-me-in-production
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  escalator:
+    build: .
+    command: ["python", "manage.py", "escalation_daemon"]
+    environment:
+      DATABASE_URL: postgres://grievance:grievance@db:5432/grievance
+      DEBUG: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

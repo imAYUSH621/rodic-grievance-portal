@@ -1,0 +1,8 @@
+Django==5.2.20
+django-helpdesk==2.6.1
+djangorestframework>=3.15
+rapidfuzz>=3.0
+gunicorn>=22.0
+psycopg[binary]>=3.1
+pytest>=8.0
+pytest-django>=4.8

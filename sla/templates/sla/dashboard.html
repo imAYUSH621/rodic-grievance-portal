@@ -1,0 +1,38 @@
+<!doctype html><html><head><title>Rodic Grievance SLA Dashboard</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:2rem;color:#222}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+th,td{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}
+th{background:#f3f3f3}.breach{color:#b00;font-weight:600}
+.paused{color:#06c}.buckets span{background:#eef;border:1px solid #ccf;
+border-radius:.4rem;padding:.3rem .7rem;margin-right:.5rem}
+</style></head><body>
+<h1>Rodic Contractor Grievance - SLA Dashboard</h1>
+<p><a href="/helpdesk/">Helpdesk</a> | <a href="/audit/">Audit trail</a> |
+<a href="/export/tickets.csv">Export CSV</a> | <a href="/helpdesk/tickets/submit/">Submit grievance (public)</a></p>
+<h2>Ageing buckets (working days)</h2>
+<p class="buckets">{% for label,count in bucket_counts.items %}
+<span>{{ label }}: <b>{{ count }}</b></span>{% endfor %}</p>
+<h2>Open grievances</h2>
+<table><tr><th>#</th><th>Title</th><th>Level</th><th>Status</th>
+<th>Working days open</th><th>Ack due</th><th>Resolve due</th><th>Flags</th></tr>
+{% for r in rows %}<tr>
+<td>{{ r.profile.ticket.id }}</td><td>{{ r.profile.ticket.title }}</td>
+<td>{{ r.profile.level }}</td>
+<td>{{ r.profile.ticket.get_status_display }}{% if r.paused %}
+ <span class="paused">(clock paused)</span>{% endif %}</td>
+<td>{{ r.days }}</td>
+<td>{{ r.profile.ack_due|date:"d M Y H:i" }}</td>
+<td>{{ r.profile.resolve_due|date:"d M Y H:i" }}</td>
+<td>{% if r.ack_breached %}<span class="breach">ACK BREACH</span>{% endif %}
+{% if r.resolve_breached %}<span class="breach">RESOLVE BREACH</span>{% endif %}
+{% if r.profile.possible_duplicate_of_id %}<span>dup? #{{ r.profile.possible_duplicate_of_id }}
+({{ r.profile.duplicate_score|floatformat:0 }}%)</span>{% endif %}</td>
+</tr>{% endfor %}</table>
+<h2>Recent escalations</h2>
+<table><tr><th>When</th><th>Ticket</th><th>From</th><th>To</th><th>Reason</th></tr>
+{% for e in escalations %}<tr><td>{{ e.at|date:"d M Y H:i" }}</td>
+<td>#{{ e.profile.ticket.id }} {{ e.profile.ticket.title|truncatechars:40 }}</td>
+<td>{{ e.from_level }}</td><td>{{ e.to_level }}</td><td>{{ e.reason }}</td></tr>
+{% empty %}<tr><td colspan="5">No escalations yet.</td></tr>{% endfor %}</table>
+</body></html>

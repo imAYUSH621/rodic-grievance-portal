@@ -1,0 +1,10 @@
+<!doctype html><html><head><title>SLA Audit Trail</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;
+padding:.4rem .6rem;text-align:left}th{background:#f3f3f3}</style></head><body>
+<h1>SLA Audit Trail</h1><p><a href="/dashboard/">Back to dashboard</a></p>
+<table><tr><th>When</th><th>Ticket</th><th>Event</th><th>Details</th></tr>
+{% for e in events %}<tr><td>{{ e.at|date:"d M Y H:i:s" }}</td>
+<td>#{{ e.profile.ticket.id }}</td><td>{{ e.get_kind_display }}</td>
+<td>{{ e.details }}</td></tr>{% endfor %}</table>
+</body></html>
