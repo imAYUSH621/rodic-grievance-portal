@@ -168,7 +168,7 @@ Duplicate.
 4. Contractors access their grievance read-only via ticket id + submitter
    email (same trust model as django-helpdesk's public view).
 5. Email delivery is a console/log backend in the demo; set standard Django
-   EMAIL_* environment variables for real SMTP. The outbox contract is
+   EMAIL_HOST and related settings for real SMTP. The outbox contract is
    unchanged.
 6. Sample holidays are demonstrative; the admin manages the real list.
 
