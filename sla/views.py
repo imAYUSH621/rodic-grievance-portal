@@ -24,12 +24,14 @@ def dashboard(request):
     rows = []
     for p in profiles:
         days = engine.elapsed_working_days(p, now)
+        paused = p.pauses.filter(ended_at__isnull=True).exists()
         rows.append({
             "profile": p,
             "days": round(days, 1),
-            "ack_breached": engine.breached(p, now, "ack"),
-            "resolve_breached": engine.breached(p, now, "resolve"),
-            "paused": p.pauses.filter(ended_at__isnull=True).exists(),
+            # a frozen clock cannot breach - suppress flags while paused
+            "ack_breached": not paused and engine.breached(p, now, "ack"),
+            "resolve_breached": not paused and engine.breached(p, now, "resolve"),
+            "paused": paused,
         })
     rows.sort(key=lambda r: -r["days"])
     escalations = EscalationLog.objects.select_related(
